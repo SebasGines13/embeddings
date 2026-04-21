@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Convergencia de los Datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#040814;--card:#0d1120;--border:rgba(99,102,241,.15);--text:#e2e8f0;--muted:#7c8db5;--cyan:#22d3ee;--purple:#8b5cf6;--green:#10b981;--amber:#f59e0b;--pink:#ec4899;--indigo:#6366f1;}
+body.light{
+  --bg:#f0f4f8;--card:#fff;--card-alt:#f1f5f9;--border:rgba(99,102,241,.18);
+  --text:#0f172a;--muted:#475569;--cyan:#0891b2;--purple:#7c3aed;
+  --green:#059669;--amber:#b45309;--pink:#db2777;--indigo:#4338ca;
+  --code-bg:#1e293b;
+}
+/* Glows — mucho más suaves en claro */
+body.light .slide-bg svg{opacity:.35}
+/* Nav y controles */
+body.light #nav{background:rgba(240,244,248,.97);border-top:1px solid rgba(99,102,241,.15)}
+body.light #badge{background:rgba(255,255,255,.95);color:#334155;border-color:rgba(99,102,241,.2)}
+body.light #theme-toggle{background:#fff;border-color:rgba(99,102,241,.25);color:#0f172a}
+body.light .nav-btn{background:#fff;border-color:rgba(99,102,241,.2);color:#0f172a}
+/* Cards y contenedores */
+body.light .card{background:#fff;border-color:rgba(99,102,241,.15);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+body.light .card-sm{background:#f8fafc;border-color:rgba(99,102,241,.15)}
+body.light .warn-box{background:rgba(180,83,9,.06);border-color:rgba(180,83,9,.25)}
+/* Tipografía — asegurar contraste */
+body.light h1,body.light h2,body.light h3{color:#0f172a}
+body.light p,body.light li{color:#334155}
+body.light .eyebrow{color:#0891b2}
+body.light .muted,body.light [style*="color:var(--muted)"]{color:#475569!important}
+/* Textos casi blancos hardcodeados — taparlos en claro */
+body.light [style*="color:#e2e8f0"]{color:#1e293b!important}
+body.light [style*="color:#7c8db5"]{color:#475569!important}
+body.light [style*="color:#94a3b8"]{color:#475569!important}
+/* Labels de código (PostgreSQL, Oracle) en slide 10 */
+body.light [style*="color:#7dd3fc"]{color:#0369a1!important}
+body.light [style*="color:#fca5a5"]{color:#be123c!important}
+body.light [style*="color:#6ee7b7"]{color:#047857!important}
+body.light [style*="color:#fde68a"]{color:#92400e!important}
+/* Pre / código: mantener fondo oscuro para legibilidad del syntax */
+body.light pre{background:#1e293b;color:#e2e8f0}
+/* Divisores y misc */
+body.light .divider{background:rgba(99,102,241,.18)}
+body.light .num-circle{background:linear-gradient(135deg,#7c3aed,#0891b2)}
+body.light .dot{background:#cbd5e1}
+body.light .dot.active{background:#0891b2}
+body.light #time-bar{background:rgba(99,102,241,.12)}
+/* Member rows */
+body.light .member-row{color:#334155;border-color:rgba(99,102,241,.12)}
+body.light .member-num{color:#0891b2}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+#deck{position:fixed;inset:0;bottom:60px;}
+.slide{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .4s;}
+.slide.active{opacity:1;pointer-events:auto;}
+.slide-bg{position:absolute;inset:0;pointer-events:none;}
+.slide-content{position:relative;width:100%;height:100%;padding:52px 56px 24px;display:flex;flex-direction:column;}
+.layout-split{display:flex;flex:1;gap:40px;min-height:0;}
+.col-left{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+.col-right{flex:1;display:flex;align-items:stretch;min-width:0;}
+.col-right svg{width:100%;height:100%;}
+h1{font-family:'Outfit',sans-serif;font-weight:800;font-size:clamp(2.9rem,5.2vw,4.7rem);line-height:1.1;letter-spacing:-.02em;}
+h2{font-family:'Outfit',sans-serif;font-weight:700;font-size:clamp(2rem,2.9vw,2.7rem);line-height:1.25;margin-bottom:14px;letter-spacing:-.01em;}
+h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(1.3rem,2vw,1.7rem);letter-spacing:-.01em;}
+p,li{font-size:clamp(1.05rem,1.55vw,1.3rem);line-height:1.7;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--cyan);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.slide-header{margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+.grid-4x2{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+pre{font-family:'JetBrains Mono',monospace;font-size:1.05rem;background:var(--code-bg,#020b18);border:1px solid rgba(34,211,238,.15);border-radius:8px;padding:16px;overflow:hidden;line-height:1.65;}
+.kw{color:#c084fc;}.fn{color:#22d3ee;}.str{color:#86efac;}.cm{color:#475569;}.num{color:#fb923c;}
+#nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:rgba(4,8,20,.92);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:20px;z-index:100;}
+.nav-btn{background:none;border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nav-btn:hover{background:var(--card);border-color:var(--cyan);color:var(--cyan);}
+#dots{display:flex;gap:5px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .2s;}
+.dot.active{background:var(--cyan);transform:scale(1.3);}
+#counter{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--muted);min-width:56px;text-align:center;}
+#badge{position:fixed;top:14px;left:18px;z-index:100;font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);background:rgba(4,8,20,.8);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:6px;padding:3px 9px;}
+#theme-toggle{position:fixed;top:14px;right:18px;z-index:100;background:var(--card);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.24rem;display:flex;align-items:center;justify-content:center;}
+.num-bullet{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.num-circle{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:1.17rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:2px;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:6px 15px;border-radius:20px;font-size:1.05rem;font-weight:600;border:1px solid var(--border);background:var(--card);}
+.warn-box{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.28);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.member-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);}
+.member-row:last-child{border-bottom:none;}
+.member-num{font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:var(--cyan);min-width:28px;}
+.member-row{font-size:1.2rem;}
+.warn-box p,.card p,.card-sm p{font-size:1.05rem;line-height:1.7;}
+
+#time-bar{position:fixed;bottom:60px;left:0;right:0;height:3px;background:rgba(99,102,241,.15);z-index:201;}
+#time-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .5s ease;width:0%;}
+</style>
+</head>
+<body>
+<div id="badge">SLIDE <span id="badge-num">01</span> / 15</div>
+<button id="theme-toggle" title="Toggle theme">🌙</button>
+<div id="deck">
+
+<!-- S1 COVER -->
+<div class="slide active" id="s1" data-time="30">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="g1a" cx="25%" cy="50%" r="60%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient>
+<radialGradient id="g1b" cx="75%" cy="30%" r="50%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient>
+<radialGradient id="g1c" cx="80%" cy="85%" r="40%"><stop offset="0%" stop-color="#ec4899" stop-opacity=".18"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient>
+<pattern id="pgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.12)" stroke-width="1"/></pattern>
+</defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/>
+<rect width="100%" height="100%" fill="url(#pgrid)"/>
+<rect width="100%" height="100%" fill="url(#g1a)"/>
+<rect width="100%" height="100%" fill="url(#g1b)"/>
+<rect width="100%" height="100%" fill="url(#g1c)"/>
+</svg>
+</div>
+<div class="slide-content" style="padding:0;">
+<div style="display:grid;grid-template-columns:60fr 40fr;width:100%;height:100%;">
+<div style="display:flex;flex-direction:column;justify-content:center;padding:48px 40px 48px 56px;">
+<img src="https://campus.udelaciudad.edu.ar/pluginfile.php/1/theme_universidadelaciudad/logo/1774038663/Udelaciudad-logo-preferencial_de%20Bs%20As.png" alt="UBA" style="height:48px;object-fit:contain;margin-bottom:32px;align-self:flex-start;filter:brightness(1.1);">
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:var(--cyan);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;">ASIG00131 · Cs. de Datos · 1/2026</div>
+<h1 style="margin-bottom:14px;">La Convergencia<br>de los <span style="background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Datos</span></h1>
+<p style="color:var(--muted);margin-bottom:20px;font-size:1.24rem;line-height:1.7;">Del Registro Relacional al Almacenamiento de Embeddings<br>en Motores SQL Modernos</p>
+<p style="font-size:1.02rem;color:var(--muted);font-style:italic;margin-bottom:24px;">Análisis de datos II: Sistemas expertos y redes de conocimiento</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<span class="chip"><span style="color:var(--purple);">●</span> PostgreSQL pgvector</span>
+<span class="chip"><span style="color:var(--cyan);">●</span> Oracle 23ai</span>
+<span class="chip"><span style="color:var(--green);">●</span> RAG Pipeline</span>
+<span class="chip"><span style="color:var(--amber);">●</span> SQL Server</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;justify-content:center;padding:48px 56px 48px 32px;border-left:1px solid var(--border);">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;">Grupo B</div>
+<div class="member-row"><span class="member-num">01</span><span>Carina Acosta</span></div>
+<div class="member-row"><span class="member-num">02</span><span>Tomas Ramirez</span></div>
+<div class="member-row"><span class="member-num">03</span><span>Carlos Luis Mercuri</span></div>
+<div class="member-row"><span class="member-num">04</span><span>Lourdes Reynaldo</span></div>
+<div class="member-row"><span class="member-num">05</span><span>Alex Angel Surco Garnica</span></div>
+<div class="member-row"><span class="member-num">06</span><span>Sebastián Ezequiel Gines</span></div>
+<div class="divider" style="margin-top:24px;"></div>
+<div style="font-size:1.24rem;color:var(--muted);margin-top:14px;">Abril 2026 · Universidad de la Ciudad de Buenos Aires</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S2 PREGUNTAS -->
+<div class="slide" id="s2" data-time="30">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g2a" cx="50%" cy="0%" r="70%"><stop offset="0%" stop-color="#6366f1" stop-opacity=".2"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid2" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid2)"/><rect width="100%" height="100%" fill="url(#g2a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">El desafío</div><h2>8 preguntas que responderá esta presentación</h2></div>
+<div class="grid-4x2" style="flex:1;grid-template-rows:1fr 1fr;gap:16px;">
+<div class="card" style="border-left:4px solid var(--cyan);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--cyan);">01</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Qué es un embedding y cómo transforma texto en números?</p></div>
+<div class="card" style="border-left:4px solid var(--purple);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--purple);">02</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Qué es un espacio vectorial y por qué "la proximidad importa"?</p></div>
+<div class="card" style="border-left:4px solid var(--green);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--green);">03</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Cómo se mide la similitud entre dos vectores?</p></div>
+<div class="card" style="border-left:4px solid var(--amber);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--amber);">04</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Qué información real captura un embedding de una palabra?</p></div>
+<div class="card" style="border-left:4px solid var(--pink);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--pink);">05</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Cómo almacena y busca una base de datos vectorial?</p></div>
+<div class="card" style="border-left:4px solid var(--cyan);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--cyan);">06</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Qué es RAG y cuáles son sus 3 pasos?</p></div>
+<div class="card" style="border-left:4px solid var(--purple);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--purple);">07</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Qué motores SQL soportan vectores hoy nativamente?</p></div>
+<div class="card" style="border-left:4px solid var(--green);display:flex;flex-direction:column;justify-content:center;padding:22px 20px;"><div style="font-family:'JetBrains Mono',monospace;font-size:1.25rem;font-weight:700;margin-bottom:10px;color:var(--green);">08</div><p style="font-size:1.2rem;font-weight:500;line-height:1.5;">¿Cuáles son los límites y caveats de esta tecnología?</p></div>
+</div>
+</div>
+</div>
+
+<!-- S3 QUE ES UN EMBEDDING -->
+<div class="slide" id="s3" data-time="75">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g3a" cx="15%" cy="50%" r="55%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".28"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid3" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid3)"/><rect width="100%" height="100%" fill="url(#g3a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 01</div><h2>¿Qué es un Embedding?</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<p style="margin-bottom:14px;">Un <strong style="color:var(--cyan);">embedding</strong> es una función que convierte texto en un vector de números reales en un espacio de alta dimensión.</p>
+<div class="num-bullet"><div class="num-circle">1</div><div><strong>Entrada:</strong> una palabra, oración o documento en lenguaje natural</div></div>
+<div class="num-bullet"><div class="num-circle">2</div><div><strong>Proceso:</strong> la red neuronal aprende representaciones durante el entrenamiento con miles de millones de textos</div></div>
+<div class="num-bullet"><div class="num-circle">3</div><div><strong>Salida:</strong> un vector denso de 768 a 1536 dimensiones</div></div>
+<div class="divider"></div>
+<div class="card-sm" style="background:rgba(34,211,238,.05);border-color:rgba(34,211,238,.2);margin-bottom:12px;">
+<p style="font-size:1.05rem;"><strong style="color:var(--cyan);">Propiedad clave:</strong> palabras con significado similar quedan <em>cerca</em> en el espacio vectorial. "Perro" y "gato" son más cercanos entre sí que "perro" y "automóvil".</p>
+</div>
+<p style="font-size:1.02rem;color:var(--muted);">Ejemplo: <span style="font-family:'JetBrains Mono',monospace;color:var(--purple);">text-embedding-3-small</span> de OpenAI produce vectores de 1536 dimensiones.</p>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="nG1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6366f1" stop-opacity=".3"/></radialGradient>
+<radialGradient id="nG2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#22d3ee" stop-opacity=".2"/></radialGradient>
+<filter id="gf3"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="cg3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".5"/><stop offset="100%" stop-color="#22d3ee" stop-opacity=".3"/></linearGradient>
+<marker id="ar3" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#22d3ee"/></marker>
+</defs>
+<rect width="460" height="380" fill="rgba(13,17,32,.7)" rx="14"/>
+<text x="60" y="28" fill="#7c8db5" font-size="10" font-family="JetBrains Mono,monospace" text-anchor="middle">ENTRADA</text>
+<rect x="8" y="38" width="104" height="34" rx="7" fill="rgba(139,92,246,.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="60" y="60" fill="#c4b5fd" font-size="15" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">"rey"</text>
+<line x1="112" y1="55" x2="138" y2="55" stroke="#8b5cf6" stroke-width="2" marker-end="url(#ar3)"/>
+<text x="168" y="26" fill="#7c8db5" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">CAPA 1</text>
+<text x="258" y="26" fill="#7c8db5" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">CAPA 2</text>
+<text x="338" y="26" fill="#7c8db5" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">CAPA 3</text>
+<g opacity=".35" stroke="url(#cg3)" stroke-width="1">
+<line x1="112" y1="55" x2="148" y2="80"/><line x1="112" y1="55" x2="148" y2="140"/><line x1="112" y1="55" x2="148" y2="200"/><line x1="112" y1="55" x2="148" y2="260"/><line x1="112" y1="55" x2="148" y2="320"/>
+</g>
+<g filter="url(#gf3)">
+<circle cx="160" cy="80" r="11" fill="url(#nG1)"/><circle cx="160" cy="140" r="11" fill="url(#nG1)"/><circle cx="160" cy="200" r="11" fill="url(#nG1)"/><circle cx="160" cy="260" r="11" fill="url(#nG1)"/><circle cx="160" cy="320" r="11" fill="url(#nG1)"/>
+</g>
+<g opacity=".25" stroke="url(#cg3)" stroke-width="1">
+<line x1="171" y1="80" x2="232" y2="110"/><line x1="171" y1="80" x2="232" y2="180"/><line x1="171" y1="80" x2="232" y2="250"/><line x1="171" y1="80" x2="232" y2="320"/>
+<line x1="171" y1="140" x2="232" y2="110"/><line x1="171" y1="140" x2="232" y2="180"/><line x1="171" y1="140" x2="232" y2="250"/><line x1="171" y1="140" x2="232" y2="320"/>
+<line x1="171" y1="200" x2="232" y2="110"/><line x1="171" y1="200" x2="232" y2="180"/><line x1="171" y1="200" x2="232" y2="250"/><line x1="171" y1="200" x2="232" y2="320"/>
+<line x1="171" y1="260" x2="232" y2="110"/><line x1="171" y1="260" x2="232" y2="180"/><line x1="171" y1="260" x2="232" y2="250"/><line x1="171" y1="260" x2="232" y2="320"/>
+<line x1="171" y1="320" x2="232" y2="110"/><line x1="171" y1="320" x2="232" y2="180"/><line x1="171" y1="320" x2="232" y2="250"/><line x1="171" y1="320" x2="232" y2="320"/>
+</g>
+<g filter="url(#gf3)">
+<circle cx="244" cy="110" r="12" fill="url(#nG2)"/><circle cx="244" cy="180" r="12" fill="url(#nG2)"/><circle cx="244" cy="250" r="12" fill="url(#nG2)"/><circle cx="244" cy="320" r="12" fill="url(#nG2)"/>
+</g>
+<g opacity=".3" stroke="url(#cg3)" stroke-width="1">
+<line x1="256" y1="110" x2="316" y2="140"/><line x1="256" y1="110" x2="316" y2="210"/><line x1="256" y1="110" x2="316" y2="290"/>
+<line x1="256" y1="180" x2="316" y2="140"/><line x1="256" y1="180" x2="316" y2="210"/><line x1="256" y1="180" x2="316" y2="290"/>
+<line x1="256" y1="250" x2="316" y2="140"/><line x1="256" y1="250" x2="316" y2="210"/><line x1="256" y1="250" x2="316" y2="290"/>
+<line x1="256" y1="320" x2="316" y2="140"/><line x1="256" y1="320" x2="316" y2="210"/><line x1="256" y1="320" x2="316" y2="290"/>
+</g>
+<g filter="url(#gf3)">
+<circle cx="328" cy="140" r="13" fill="url(#nG1)"/><circle cx="328" cy="210" r="13" fill="url(#nG1)"/><circle cx="328" cy="290" r="13" fill="url(#nG1)"/>
+</g>
+<g opacity=".5" stroke="#22d3ee" stroke-width="1.5">
+<line x1="341" y1="140" x2="368" y2="155"/><line x1="341" y1="210" x2="368" y2="210"/><line x1="341" y1="290" x2="368" y2="265"/>
+</g>
+<text x="415" y="24" fill="#7c8db5" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">VECTOR</text>
+<rect x="370" y="32" width="82" height="22" rx="4" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.25)" stroke-width="1"/>
+<text x="411" y="47" fill="#22d3ee" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">0.231</text>
+<rect x="370" y="60" width="82" height="22" rx="4" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.25)" stroke-width="1"/>
+<text x="411" y="75" fill="#22d3ee" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">-0.817</text>
+<rect x="370" y="88" width="82" height="22" rx="4" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.25)" stroke-width="1"/>
+<text x="411" y="103" fill="#22d3ee" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">0.445</text>
+<rect x="370" y="116" width="82" height="22" rx="4" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.25)" stroke-width="1"/>
+<text x="411" y="131" fill="#22d3ee" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">0.092</text>
+<rect x="370" y="144" width="82" height="22" rx="4" fill="rgba(34,211,238,.08)" stroke="rgba(34,211,238,.25)" stroke-width="1"/>
+<text x="411" y="159" fill="#22d3ee" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">-0.334</text>
+<text x="411" y="192" fill="#7c8db5" font-size="16" text-anchor="middle">⋮</text>
+<text x="411" y="215" fill="#7c8db5" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">× 1536 dims</text>
+<text x="160" y="352" fill="#475569" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Tokeniz.</text>
+<text x="244" y="352" fill="#475569" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Contexto</text>
+<text x="328" y="352" fill="#475569" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">Semántica</text>
+<rect x="8" y="360" width="444" height="14" rx="4" fill="rgba(139,92,246,.08)" stroke="rgba(139,92,246,.2)" stroke-width="1"/>
+<text x="230" y="371" fill="#a78bfa" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">f: "rey" → ℝ¹⁵³⁶  (espacio vectorial continuo)</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S4 ESPACIO VECTORIAL -->
+<div class="slide" id="s4" data-time="60">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g4a" cx="80%" cy="50%" r="55%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".18"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid4" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid4)"/><rect width="100%" height="100%" fill="url(#g4a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 02</div><h2>Espacio Vectorial: la proximidad importa</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<p style="margin-bottom:14px;">En un espacio vectorial, cada embedding ocupa una posición. Los conceptos <strong style="color:var(--cyan);">semánticamente relacionados</strong> se agrupan en clusters naturales.</p>
+<div class="card-sm" style="margin-bottom:11px;border-left:3px solid var(--purple);"><strong style="color:var(--purple);">Cluster TECNOLOGÍA:</strong><p style="font-size:1.03rem;margin-top:3px;">"computadora", "software", "algoritmo", "datos", "red"</p></div>
+<div class="card-sm" style="margin-bottom:11px;border-left:3px solid var(--cyan);"><strong style="color:var(--cyan);">Cluster GEOGRAFÍA:</strong><p style="font-size:1.03rem;margin-top:3px;">"Buenos Aires", "ciudad", "barrio", "mapa", "latitud"</p></div>
+<div class="card-sm" style="margin-bottom:11px;border-left:3px solid var(--amber);"><strong style="color:var(--amber);">Cluster CLIMA / ROPA:</strong><p style="font-size:1.03rem;margin-top:3px;">"frío", "abrigo", "lluvia", "paraguas", "temperatura"</p></div>
+<div class="divider"></div>
+<p style="font-size:1.03rem;color:var(--muted);">La magia aritmética: <strong style="color:var(--text);">rey − hombre + mujer ≈ reina</strong>. Las relaciones semánticas se preservan como operaciones en el espacio.</p>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="cT" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+<radialGradient id="cG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".3"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+<radialGradient id="cC" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f59e0b" stop-opacity=".3"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+<filter id="pg4"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="460" height="380" fill="rgba(13,17,32,.7)" rx="14"/>
+<line x1="36" y1="344" x2="440" y2="344" stroke="rgba(99,102,241,.2)" stroke-width="1"/>
+<line x1="36" y1="344" x2="36" y2="18" stroke="rgba(99,102,241,.2)" stroke-width="1"/>
+<text x="444" y="348" fill="#475569" font-size="9" font-family="JetBrains Mono,monospace">dim₁</text>
+<text x="40" y="14" fill="#475569" font-size="9" font-family="JetBrains Mono,monospace">dim₂</text>
+<ellipse cx="135" cy="155" rx="78" ry="68" fill="url(#cT)"/>
+<ellipse cx="325" cy="255" rx="82" ry="62" fill="url(#cG)"/>
+<ellipse cx="268" cy="95" rx="72" ry="57" fill="url(#cC)"/>
+<g filter="url(#pg4)">
+<circle cx="115" cy="140" r="5" fill="#a78bfa"/><circle cx="142" cy="165" r="5" fill="#8b5cf6"/>
+<circle cx="128" cy="185" r="4" fill="#c4b5fd"/><circle cx="158" cy="150" r="5" fill="#7c3aed"/>
+<circle cx="106" cy="170" r="4" fill="#a78bfa"/><circle cx="152" cy="130" r="4" fill="#8b5cf6"/>
+</g>
+<text x="82" y="137" fill="#c4b5fd" font-size="8.5" font-family="DM Sans,sans-serif">computadora</text>
+<text x="145" y="163" fill="#c4b5fd" font-size="8.5" font-family="DM Sans,sans-serif">software</text>
+<text x="92" y="186" fill="#c4b5fd" font-size="8.5" font-family="DM Sans,sans-serif">algoritmo</text>
+<text x="160" y="148" fill="#c4b5fd" font-size="8.5" font-family="DM Sans,sans-serif">datos</text>
+<text x="72" y="170" fill="#c4b5fd" font-size="8.5" font-family="DM Sans,sans-serif">red</text>
+<g filter="url(#pg4)">
+<circle cx="304" cy="245" r="5" fill="#22d3ee"/><circle cx="334" cy="264" r="5" fill="#0891b2"/>
+<circle cx="320" cy="282" r="4" fill="#67e8f9"/><circle cx="350" cy="250" r="5" fill="#22d3ee"/>
+<circle cx="295" cy="270" r="4" fill="#a5f3fc"/><circle cx="340" cy="232" r="4" fill="#22d3ee"/>
+</g>
+<text x="268" y="242" fill="#a5f3fc" font-size="8.5" font-family="DM Sans,sans-serif">Buenos Aires</text>
+<text x="337" y="262" fill="#a5f3fc" font-size="8.5" font-family="DM Sans,sans-serif">ciudad</text>
+<text x="298" y="283" fill="#a5f3fc" font-size="8.5" font-family="DM Sans,sans-serif">barrio</text>
+<text x="353" y="248" fill="#a5f3fc" font-size="8.5" font-family="DM Sans,sans-serif">mapa</text>
+<text x="264" y="270" fill="#a5f3fc" font-size="8.5" font-family="DM Sans,sans-serif">latitud</text>
+<g filter="url(#pg4)">
+<circle cx="252" cy="84" r="5" fill="#f59e0b"/><circle cx="278" cy="104" r="5" fill="#d97706"/>
+<circle cx="262" cy="118" r="4" fill="#fbbf24"/><circle cx="292" cy="90" r="5" fill="#f59e0b"/>
+<circle cx="244" cy="110" r="4" fill="#fde68a"/><circle cx="282" cy="74" r="4" fill="#f59e0b"/>
+</g>
+<text x="222" y="82" fill="#fde68a" font-size="8.5" font-family="DM Sans,sans-serif">frío</text>
+<text x="281" y="102" fill="#fde68a" font-size="8.5" font-family="DM Sans,sans-serif">abrigo</text>
+<text x="236" y="120" fill="#fde68a" font-size="8.5" font-family="DM Sans,sans-serif">lluvia</text>
+<text x="296" y="88" fill="#fde68a" font-size="8.5" font-family="DM Sans,sans-serif">paraguas</text>
+<text x="212" y="110" fill="#fde68a" font-size="8.5" font-family="DM Sans,sans-serif">temperatura</text>
+<rect x="58" y="194" width="108" height="20" rx="4" fill="rgba(139,92,246,.2)" stroke="rgba(139,92,246,.4)" stroke-width="1"/>
+<text x="112" y="208" fill="#c4b5fd" font-size="9.5" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">TECNOLOGÍA</text>
+<rect x="232" y="42" width="80" height="20" rx="4" fill="rgba(245,158,11,.2)" stroke="rgba(245,158,11,.4)" stroke-width="1"/>
+<text x="272" y="56" fill="#fde68a" font-size="9.5" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">CLIMA</text>
+<rect x="268" y="302" width="86" height="20" rx="4" fill="rgba(34,211,238,.15)" stroke="rgba(34,211,238,.4)" stroke-width="1"/>
+<text x="311" y="316" fill="#a5f3fc" font-size="9.5" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">GEOGRAFÍA</text>
+<path d="M 190 160 Q 224 195 260 236" stroke="#475569" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+<text x="232" y="204" fill="#475569" font-size="8" font-family="JetBrains Mono,monospace" transform="rotate(-40,232,204)">distancia sem.</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S5 SIMILITUD COSENO -->
+<div class="slide" id="s5" data-time="60">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g5a" cx="70%" cy="40%" r="55%"><stop offset="0%" stop-color="#10b981" stop-opacity=".2"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid5" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid5)"/><rect width="100%" height="100%" fill="url(#g5a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 03</div><h2>Similitud del Coseno</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<p style="margin-bottom:12px;">La métrica más usada para comparar embeddings es el <strong style="color:var(--green);">coseno del ángulo</strong> entre dos vectores, independiente de su magnitud.</p>
+<div class="card" style="background:rgba(16,185,129,.05);border-color:rgba(16,185,129,.25);margin-bottom:12px;text-align:center;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--green);padding:6px 0;">cos(θ) = (A · B) / (‖A‖ · ‖B‖)</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+<div class="card-sm" style="text-align:center;border-color:rgba(239,68,68,.3);"><div style="font-size:1.2rem;font-weight:800;color:#ef4444;">-1</div><div style="font-size:1.17rem;color:var(--muted);margin-top:3px;">Opuestos</div></div>
+<div class="card-sm" style="text-align:center;border-color:rgba(245,158,11,.3);"><div style="font-size:1.2rem;font-weight:800;color:var(--amber);">0</div><div style="font-size:1.17rem;color:var(--muted);margin-top:3px;">Sin relación</div></div>
+<div class="card-sm" style="text-align:center;border-color:rgba(16,185,129,.3);"><div style="font-size:1.2rem;font-weight:800;color:var(--green);">+1</div><div style="font-size:1.17rem;color:var(--muted);margin-top:3px;">Idénticos</div></div>
+</div>
+<div class="divider"></div>
+<div class="num-bullet"><div class="num-circle" style="background:var(--green);font-size:1.17rem;">✓</div><div><strong>"gato"</strong> vs <strong>"felino"</strong>: cos ≈ <span style="color:var(--green);">0.94</span> (muy similares)</div></div>
+<div class="num-bullet"><div class="num-circle" style="background:var(--amber);">~</div><div><strong>"gato"</strong> vs <strong>"ciudad"</strong>: cos ≈ <span style="color:var(--amber);">0.21</span> (poco relacionados)</div></div>
+<div class="num-bullet"><div class="num-circle" style="background:#ef4444;font-size:1.17rem;">✗</div><div><strong>"frío"</strong> vs <strong>"calor"</strong>: cos ≈ <span style="color:#ef4444;">-0.68</span> (antónimos)</div></div>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 440 380" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="circG5" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(16,185,129,.08)"/><stop offset="100%" stop-color="rgba(16,185,129,.01)"/></radialGradient>
+<filter id="gf5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="ar5a" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#22d3ee"/></marker>
+<marker id="ar5b" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#c4b5fd"/></marker>
+<marker id="ar5c" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#fbbf24"/></marker>
+<marker id="ar5d" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#f87171"/></marker>
+<linearGradient id="scG5" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+</defs>
+<rect width="440" height="380" fill="rgba(13,17,32,.65)" rx="14"/>
+<circle cx="220" cy="185" r="145" fill="url(#circG5)" stroke="rgba(16,185,129,.15)" stroke-width="1" stroke-dasharray="6,4"/>
+<circle cx="220" cy="185" r="95" fill="none" stroke="rgba(99,102,241,.1)" stroke-width="1" stroke-dasharray="3,4"/>
+<line x1="70" y1="185" x2="370" y2="185" stroke="rgba(99,102,241,.2)" stroke-width="1"/>
+<line x1="220" y1="40" x2="220" y2="330" stroke="rgba(99,102,241,.2)" stroke-width="1"/>
+<circle cx="220" cy="185" r="4" fill="#475569"/>
+<line x1="220" y1="185" x2="358" y2="100" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ar5a)" filter="url(#gf5)"/>
+<text x="362" y="96" fill="#22d3ee" font-size="11" font-family="DM Sans,sans-serif" font-weight="600">"gato"</text>
+<line x1="220" y1="185" x2="350" y2="80" stroke="#c4b5fd" stroke-width="2.5" marker-end="url(#ar5b)" filter="url(#gf5)"/>
+<text x="354" y="76" fill="#c4b5fd" font-size="11" font-family="DM Sans,sans-serif">"felino"</text>
+<path d="M 268 172 A 52 52 0 0 0 258 146" stroke="#10b981" stroke-width="1.5" fill="none"/>
+<text x="274" y="158" fill="#10b981" font-size="9" font-family="JetBrains Mono,monospace">θ≈15°</text>
+<text x="274" y="170" fill="#10b981" font-size="9" font-family="JetBrains Mono,monospace">≈0.97</text>
+<line x1="220" y1="185" x2="220" y2="48" stroke="#fbbf24" stroke-width="2" marker-end="url(#ar5c)" opacity=".85"/>
+<text x="226" y="44" fill="#fde68a" font-size="11" font-family="DM Sans,sans-serif">"ciudad"</text>
+<path d="M 238 178 A 24 24 0 0 0 228 160" stroke="#fbbf24" stroke-width="1.2" fill="none" opacity=".7"/>
+<text x="242" y="169" fill="#fde68a" font-size="8.5" font-family="JetBrains Mono,monospace">90°≈0</text>
+<line x1="220" y1="185" x2="82" y2="100" stroke="#f87171" stroke-width="2" marker-end="url(#ar5d)" opacity=".85"/>
+<text x="48" y="96" fill="#fca5a5" font-size="11" font-family="DM Sans,sans-serif">"calor"</text>
+<path d="M 174 172 A 52 52 0 0 1 165 148" stroke="#ef4444" stroke-width="1.2" fill="none" opacity=".7"/>
+<text x="118" y="160" fill="#fca5a5" font-size="8.5" font-family="JetBrains Mono,monospace">~140°→-0.68</text>
+<rect x="16" y="316" width="408" height="18" rx="4" fill="url(#scG5)" opacity=".75"/>
+<text x="16" y="311" fill="#7c8db5" font-size="8.5" font-family="JetBrains Mono,monospace">-1</text>
+<text x="216" y="311" fill="#7c8db5" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">0</text>
+<text x="420" y="311" fill="#7c8db5" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="end">+1</text>
+<rect x="16" y="340" width="408" height="30" rx="6" fill="rgba(13,17,32,.7)"/>
+<circle cx="46" cy="355" r="5" fill="#10b981"/><text x="58" y="359" fill="#6ee7b7" font-size="9" font-family="DM Sans,sans-serif">Similares</text>
+<circle cx="150" cy="355" r="5" fill="#f59e0b"/><text x="162" y="359" fill="#fde68a" font-size="9" font-family="DM Sans,sans-serif">Sin relación (≈0)</text>
+<circle cx="286" cy="355" r="5" fill="#ef4444"/><text x="298" y="359" fill="#fca5a5" font-size="9" font-family="DM Sans,sans-serif">Opuestos (negativo)</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- S6 EMBEDDING REAL -->
+<div class="slide" id="s6" data-time="45">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g6a" cx="60%" cy="60%" r="55%"><stop offset="0%" stop-color="#ec4899" stop-opacity=".18"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid6" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid6)"/><rect width="100%" height="100%" fill="url(#g6a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 04</div><h2>La "magia" de un embedding real</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<p style="margin-bottom:12px;">Un embedding de <strong style="color:var(--pink);">"magia"</strong> captura relaciones semánticas complejas. Cada dimensión codifica algún aspecto latente del significado.</p>
+<div class="card" style="margin-bottom:12px;background:rgba(13,17,32,.9);">
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:var(--muted);margin-bottom:8px;">embedding("magia") → ℝ¹⁵³⁶</div>
+<div style="display:flex;flex-direction:column;gap:4px;">
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);min-width:40px;">dim[0]</span><div style="flex:1;height:8px;background:rgba(99,102,241,.15);border-radius:4px;overflow:hidden;"><div style="width:72%;height:100%;background:linear-gradient(90deg,#8b5cf6,#6366f1);border-radius:4px;"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#a78bfa;min-width:40px;text-align:right;">0.72</span></div>
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);min-width:40px;">dim[1]</span><div style="flex:1;height:8px;background:rgba(99,102,241,.15);border-radius:4px;overflow:hidden;"><div style="width:15%;height:100%;background:linear-gradient(90deg,#ef4444,#dc2626);border-radius:4px;"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#fca5a5;min-width:40px;text-align:right;">-0.85</span></div>
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);min-width:40px;">dim[2]</span><div style="flex:1;height:8px;background:rgba(99,102,241,.15);border-radius:4px;overflow:hidden;"><div style="width:55%;height:100%;background:linear-gradient(90deg,#22d3ee,#0891b2);border-radius:4px;"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#67e8f9;min-width:40px;text-align:right;">0.55</span></div>
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);min-width:40px;">dim[3]</span><div style="flex:1;height:8px;background:rgba(99,102,241,.15);border-radius:4px;overflow:hidden;"><div style="width:90%;height:100%;background:linear-gradient(90deg,#10b981,#059669);border-radius:4px;"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#6ee7b7;min-width:40px;text-align:right;">0.90</span></div>
+<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);min-width:40px;">dim[4]</span><div style="flex:1;height:8px;background:rgba(99,102,241,.15);border-radius:4px;overflow:hidden;"><div style="width:33%;height:100%;background:linear-gradient(90deg,#f59e0b,#d97706);border-radius:4px;"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:#fde68a;min-width:40px;text-align:right;">0.33</span></div>
+<div style="text-align:center;color:var(--muted);font-size:1.17rem;padding:4px;">⋮ ×1531 más</div>
+</div>
+</div>
+<p style="font-size:1.02rem;color:var(--muted);">Las dimensiones no tienen nombre legible, pero emergen patrones: fantasía, lo no-real, lo lúdico, lo antiguo...</p>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 440 380" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="centerG6" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ec4899" stop-opacity=".5"/><stop offset="100%" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
+<filter id="gf6"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="gf6sm"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="440" height="380" fill="rgba(13,17,32,.7)" rx="14"/>
+<!-- Center node: "magia" -->
+<circle cx="220" cy="190" r="36" fill="url(#centerG6)" filter="url(#gf6)"/>
+<circle cx="220" cy="190" r="28" fill="rgba(236,72,153,.25)" stroke="#ec4899" stroke-width="2"/>
+<text x="220" y="194" fill="#f9a8d4" font-size="13" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">magia</text>
+<!-- Neighbor connections -->
+<g stroke="rgba(236,72,153,.3)" stroke-width="1" fill="none">
+<line x1="220" y1="162" x2="220" y2="82"/><line x1="246" y1="168" x2="340" y2="100"/><line x1="252" y1="190" x2="360" y2="190"/><line x1="246" y1="212" x2="340" y2="280"/><line x1="220" y1="218" x2="220" y2="298"/><line x1="194" y1="212" x2="100" y2="280"/><line x1="188" y1="190" x2="80" y2="190"/><line x1="194" y1="168" x2="100" y2="100"/>
+</g>
+<!-- Neighbor nodes -->
+<g filter="url(#gf6sm)">
+<circle cx="220" cy="68" r="20" fill="rgba(139,92,246,.3)" stroke="#8b5cf6" stroke-width="1.5"/>
+<circle cx="345" cy="92" r="18" fill="rgba(34,211,238,.25)" stroke="#22d3ee" stroke-width="1.5"/>
+<circle cx="368" cy="190" r="18" fill="rgba(16,185,129,.25)" stroke="#10b981" stroke-width="1.5"/>
+<circle cx="345" cy="288" r="18" fill="rgba(245,158,11,.25)" stroke="#f59e0b" stroke-width="1.5"/>
+<circle cx="220" cy="312" r="20" fill="rgba(139,92,246,.3)" stroke="#8b5cf6" stroke-width="1.5"/>
+<circle cx="95" cy="288" r="18" fill="rgba(34,211,238,.25)" stroke="#22d3ee" stroke-width="1.5"/>
+<circle cx="72" cy="190" r="18" fill="rgba(245,158,11,.25)" stroke="#f59e0b" stroke-width="1.5"/>
+<circle cx="95" cy="92" r="18" fill="rgba(16,185,129,.25)" stroke="#10b981" stroke-width="1.5"/>
+</g>
+<text x="220" y="72" fill="#c4b5fd" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">hechizo</text>
+<text x="345" y="96" fill="#a5f3fc" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">encanto</text>
+<text x="368" y="194" fill="#6ee7b7" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">ilusión</text>
+<text x="345" y="292" fill="#fde68a" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">fantasía</text>
+<text x="220" y="316" fill="#c4b5fd" font-size="9" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Harry Potter</text>
+<text x="95" y="292" fill="#a5f3fc" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">brujería</text>
+<text x="72" y="194" fill="#fde68a" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">misterio</text>
+<text x="95" y="96" fill="#6ee7b7" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">truco</text>
+<!-- Cosine similarity labels -->
+<text x="245" y="126" fill="#f9a8d4" font-size="7.5" font-family="JetBrains Mono,monospace">0.91</text>
+<text x="305" y="138" fill="#f9a8d4" font-size="7.5" font-family="JetBrains Mono,monospace">0.87</text>
+<text x="312" y="192" fill="#f9a8d4" font-size="7.5" font-family="JetBrains Mono,monospace">0.84</text>
+<text x="302" y="248" fill="#f9a8d4" font-size="7.5" font-family="JetBrains Mono,monospace">0.83</text>
+<text x="230" y="264" fill="#f9a8d4" font-size="7.5" font-family="JetBrains Mono,monospace">0.80</text>
+<rect x="10" y="355" width="420" height="18" rx="4" fill="rgba(236,72,153,.08)" stroke="rgba(236,72,153,.2)" stroke-width="1"/>
+<text x="220" y="367" fill="#f9a8d4" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Vecinos semánticos de "magia" — valores de similitud coseno</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S7 BASES DE DATOS VECTORIALES -->
+<div class="slide" id="s7" data-time="60">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g7a" cx="70%" cy="40%" r="55%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".2"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid7" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid7)"/><rect width="100%" height="100%" fill="url(#g7a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 05</div><h2>Bases de Datos Vectoriales</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<p style="margin-bottom:12px;">Una <strong style="color:var(--cyan);">base de datos vectorial</strong> está optimizada para almacenar embeddings y ejecutar búsquedas de similitud (<em>k-NN</em>) a escala.</p>
+<div class="card-sm" style="margin-bottom:10px;border-left:3px solid var(--purple);">
+<strong style="color:var(--purple);">Índice HNSW</strong> (Hierarchical Navigable Small World)
+<p style="font-size:1.02rem;margin-top:4px;">Grafo jerárquico que permite encontrar vecinos aproximados en O(log n) en lugar de O(n).</p>
+</div>
+<div class="card-sm" style="margin-bottom:10px;border-left:3px solid var(--green);">
+<strong style="color:var(--green);">Búsqueda ANN</strong> (Approximate Nearest Neighbors)
+<p style="font-size:1.02rem;margin-top:4px;">Sacrifica precisión exacta por velocidad. Con 99% de recall se obtiene latencia de ms.</p>
+</div>
+<div class="divider"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="card-sm" style="text-align:center;background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.25);">
+<div style="font-size:1.1rem;font-weight:800;color:#ef4444;font-family:'Outfit',sans-serif;">3 horas</div>
+<div style="font-size:.92rem;color:var(--muted);">Búsqueda lineal<br>1M vectores</div>
+</div>
+<div class="card-sm" style="text-align:center;background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.25);">
+<div style="font-size:1.1rem;font-weight:800;color:var(--green);font-family:'Outfit',sans-serif;">10 ms</div>
+<div style="font-size:.92rem;color:var(--muted);">Con HNSW<br>1M vectores</div>
+</div>
+</div>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 440 380" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="cylTop" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".5"/><stop offset="100%" stop-color="#0891b2" stop-opacity=".2"/></linearGradient>
+<linearGradient id="cylBody" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(34,211,238,.15)"/><stop offset="100%" stop-color="rgba(8,145,178,.08)"/></linearGradient>
+<filter id="gf7"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<marker id="ar7" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#22d3ee"/></marker>
+</defs>
+<rect width="440" height="380" fill="rgba(13,17,32,.7)" rx="14"/>
+<!-- DB cylinder body -->
+<rect x="155" y="85" width="130" height="160" fill="url(#cylBody)" stroke="rgba(34,211,238,.3)" stroke-width="1.5"/>
+<!-- DB cylinder top ellipse -->
+<ellipse cx="220" cy="85" rx="65" ry="18" fill="url(#cylTop)" stroke="rgba(34,211,238,.5)" stroke-width="1.5" filter="url(#gf7)"/>
+<!-- DB cylinder bottom ellipse -->
+<ellipse cx="220" cy="245" rx="65" ry="18" fill="rgba(34,211,238,.1)" stroke="rgba(34,211,238,.3)" stroke-width="1"/>
+<!-- DB label -->
+<text x="220" y="165" fill="#a5f3fc" font-size="11" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Vector DB</text>
+<!-- HNSW layers inside -->
+<line x1="162" y1="115" x2="278" y2="115" stroke="rgba(34,211,238,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="162" y1="145" x2="278" y2="145" stroke="rgba(34,211,238,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="162" y1="175" x2="278" y2="175" stroke="rgba(34,211,238,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="162" y1="205" x2="278" y2="205" stroke="rgba(34,211,238,.2)" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="220" y="130" fill="#67e8f9" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">HNSW Layer 2 (sparse)</text>
+<text x="220" y="160" fill="#67e8f9" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">HNSW Layer 1</text>
+<text x="220" y="192" fill="#67e8f9" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">HNSW Layer 0 (dense)</text>
+<text x="220" y="222" fill="#67e8f9" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">Raw Vectors</text>
+<!-- INPUT: query vector -->
+<rect x="18" y="125" width="100" height="32" rx="7" fill="rgba(139,92,246,.15)" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="68" y="139" fill="#c4b5fd" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">query vector</text>
+<text x="68" y="151" fill="#a78bfa" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">[0.23, -0.81...]</text>
+<line x1="118" y1="141" x2="152" y2="141" stroke="#8b5cf6" stroke-width="2" marker-end="url(#ar7)"/>
+<!-- OUTPUT: top-K -->
+<rect x="322" y="115" width="106" height="50" rx="7" fill="rgba(16,185,129,.1)" stroke="#10b981" stroke-width="1.5"/>
+<text x="375" y="134" fill="#6ee7b7" font-size="9.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Top-K results</text>
+<text x="375" y="148" fill="#6ee7b7" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">k=5, cos&gt;0.85</text>
+<text x="375" y="160" fill="#6ee7b7" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">latency: 10ms</text>
+<line x1="285" y1="141" x2="320" y2="141" stroke="#22d3ee" stroke-width="2" marker-end="url(#ar7)"/>
+<!-- Comparison badges -->
+<rect x="18" y="272" width="190" height="90" rx="10" fill="rgba(239,68,68,.07)" stroke="rgba(239,68,68,.25)" stroke-width="1.5"/>
+<text x="113" y="294" fill="#f87171" font-size="11" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Búsqueda lineal</text>
+<text x="113" y="312" fill="#fca5a5" font-size="10" font-family="DM Sans,sans-serif" text-anchor="middle">O(n) — compara todos</text>
+<text x="113" y="328" fill="#fca5a5" font-size="10" font-family="DM Sans,sans-serif" text-anchor="middle">1M vectores × 1536 dims</text>
+<text x="113" y="348" fill="#ef4444" font-size="16" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">~3 horas</text>
+<rect x="232" y="272" width="190" height="90" rx="10" fill="rgba(16,185,129,.07)" stroke="rgba(16,185,129,.25)" stroke-width="1.5"/>
+<text x="327" y="294" fill="#34d399" font-size="11" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Índice HNSW</text>
+<text x="327" y="312" fill="#6ee7b7" font-size="10" font-family="DM Sans,sans-serif" text-anchor="middle">O(log n) — navega grafo</text>
+<text x="327" y="328" fill="#6ee7b7" font-size="10" font-family="DM Sans,sans-serif" text-anchor="middle">99% recall aprox.</text>
+<text x="327" y="348" fill="#10b981" font-size="16" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">~10 ms</text>
+<!-- VS badge -->
+<rect x="202" y="302" width="36" height="24" rx="5" fill="rgba(99,102,241,.2)" stroke="rgba(99,102,241,.4)" stroke-width="1"/>
+<text x="220" y="318" fill="#a5b4fc" font-size="10" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">VS</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S8 RAG 3 PASOS -->
+<div class="slide" id="s8" data-time="60">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g8a" cx="50%" cy="100%" r="70%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".22"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid8" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid8)"/><rect width="100%" height="100%" fill="url(#g8a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 06</div><h2>RAG — Retrieval-Augmented Generation: los 3 pasos</h2></div>
+<div style="flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-content:center;">
+<!-- PASO 1 -->
+<div style="display:flex;flex-direction:column;gap:0;">
+<div style="background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(99,102,241,.1));border:1px solid rgba(139,92,246,.4);border-radius:16px;padding:24px;flex:1;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:#a78bfa;margin-bottom:12px;letter-spacing:.1em;">PASO 01</div>
+<div style="font-size:2.5rem;margin-bottom:10px;">📥</div>
+<h3 style="color:#c4b5fd;margin-bottom:10px;font-size:1.1rem;">Indexación</h3>
+<p style="font-size:1.07rem;color:var(--muted);margin-bottom:12px;">Los documentos se dividen en chunks, se generan embeddings y se almacenan en la base de datos vectorial.</p>
+<div style="background:rgba(139,92,246,.1);border-radius:8px;padding:10px;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:#8b5cf6;">Documentos → Chunks</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:#8b5cf6;">→ Embeddings → DB</div>
+</div>
+</div>
+</div>
+<!-- Arrow 1 -->
+<!-- PASO 2 -->
+<div style="display:flex;flex-direction:column;position:relative;">
+<div style="position:absolute;left:-18px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:1.4rem;z-index:1;">→</div>
+<div style="background:linear-gradient(135deg,rgba(34,211,238,.15),rgba(6,182,212,.08));border:1px solid rgba(34,211,238,.4);border-radius:16px;padding:24px;flex:1;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:#22d3ee;margin-bottom:12px;letter-spacing:.1em;">PASO 02</div>
+<div style="font-size:2.5rem;margin-bottom:10px;">🔍</div>
+<h3 style="color:#a5f3fc;margin-bottom:10px;font-size:1.1rem;">Recuperación</h3>
+<p style="font-size:1.07rem;color:var(--muted);margin-bottom:12px;">La pregunta del usuario se embebe y se buscan los K chunks más similares en la DB vectorial.</p>
+<div style="background:rgba(34,211,238,.08);border-radius:8px;padding:10px;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:#22d3ee;">Query → Embedding</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:#22d3ee;">→ ANN Search → Top-K</div>
+</div>
+</div>
+</div>
+<!-- PASO 3 -->
+<div style="display:flex;flex-direction:column;position:relative;">
+<div style="position:absolute;left:-18px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:1.4rem;z-index:1;">→</div>
+<div style="background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(5,150,105,.08));border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:24px;flex:1;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:#10b981;margin-bottom:12px;letter-spacing:.1em;">PASO 03</div>
+<div style="font-size:2.5rem;margin-bottom:10px;">🤖</div>
+<h3 style="color:#6ee7b7;margin-bottom:10px;font-size:1.1rem;">Generación</h3>
+<p style="font-size:1.07rem;color:var(--muted);margin-bottom:12px;">El LLM recibe la pregunta + los chunks recuperados como contexto y genera una respuesta fundamentada.</p>
+<div style="background:rgba(16,185,129,.08);border-radius:8px;padding:10px;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:#10b981;">Contexto + Query</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:#10b981;">→ LLM → Respuesta</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer bar -->
+<div style="margin-top:16px;background:rgba(13,17,32,.8);border:1px solid var(--border);border-radius:10px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;">
+<span style="font-size:1.05rem;color:var(--muted);">RAG permite que los LLMs respondan con conocimiento actualizado sin re-entrenamiento.</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:.92rem;color:var(--cyan);">Lewis et al., 2020 (Meta AI)</span>
+</div>
+</div>
+</div>
+
+
+<!-- S9 MOTORES SQL -->
+<div class="slide" id="s9" data-time="45">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g9a" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#6366f1" stop-opacity=".18"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid9" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid9)"/><rect width="100%" height="100%" fill="url(#g9a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 07</div><h2>Motores SQL con soporte vectorial nativo</h2></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;min-height:0;">
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+<div class="card" style="text-align:center;border-top:3px solid #336791;">
+<div style="font-size:1.8rem;margin-bottom:6px;">🐘</div>
+<div style="font-weight:700;font-size:1.17rem;color:#7dd3fc;margin-bottom:3px;">PostgreSQL</div>
+<div style="font-size:.92rem;color:var(--muted);">pgvector extension</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);margin-top:4px;background:rgba(16,185,129,.08);border-radius:4px;padding:2px 6px;">Maduro · Open Source</div>
+</div>
+<div class="card" style="text-align:center;border-top:3px solid #0078d4;">
+<div style="font-size:1.8rem;margin-bottom:6px;">🔷</div>
+<div style="font-weight:700;font-size:1.17rem;color:#7dd3fc;margin-bottom:3px;">SQL Server</div>
+<div style="font-size:.92rem;color:var(--muted);">Azure AI + nativo 2025</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--amber);margin-top:4px;background:rgba(245,158,11,.08);border-radius:4px;padding:2px 6px;">Enterprise · Cloud</div>
+</div>
+<div class="card" style="text-align:center;border-top:3px solid #c74634;">
+<div style="font-size:1.8rem;margin-bottom:6px;">🔴</div>
+<div style="font-weight:700;font-size:1.17rem;color:#fca5a5;margin-bottom:3px;">Oracle 23ai</div>
+<div style="font-size:.92rem;color:var(--muted);">AI Vector Search nativo</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--cyan);margin-top:4px;background:rgba(34,211,238,.08);border-radius:4px;padding:2px 6px;">Nativo · Producción</div>
+</div>
+<div class="card" style="text-align:center;border-top:3px solid #ef4444;">
+<div style="font-size:1.8rem;margin-bottom:6px;">🔴</div>
+<div style="font-weight:700;font-size:1.17rem;color:#fca5a5;margin-bottom:3px;">Oracle 26ai</div>
+<div style="font-size:.92rem;color:var(--muted);">Graph + Vector 2026</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--purple);margin-top:4px;background:rgba(139,92,246,.08);border-radius:4px;padding:2px 6px;">Próximamente · 2026</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+<div class="card" style="text-align:center;border-top:3px solid #f59e0b;">
+<div style="font-size:1.8rem;margin-bottom:6px;">🟡</div>
+<div style="font-weight:700;font-size:1.17rem;color:#fde68a;margin-bottom:3px;">MySQL</div>
+<div style="font-size:.92rem;color:var(--muted);">Vector type 8.4+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--amber);margin-top:4px;background:rgba(245,158,11,.08);border-radius:4px;padding:2px 6px;">Emergente · 2024</div>
+</div>
+<div class="card" style="text-align:center;border-top:3px solid #10b981;">
+<div style="font-size:1.8rem;margin-bottom:6px;">📊</div>
+<div style="font-weight:700;font-size:1.17rem;color:#6ee7b7;margin-bottom:3px;">MongoDB</div>
+<div style="font-size:.92rem;color:var(--muted);">Atlas Vector Search</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);margin-top:4px;background:rgba(16,185,129,.08);border-radius:4px;padding:2px 6px;">NoSQL · Híbrido</div>
+</div>
+<div class="card" style="text-align:center;border-top:3px solid #10b981;">
+<div style="font-size:1.8rem;margin-bottom:6px;">🌲</div>
+<div style="font-weight:700;font-size:1.17rem;color:#6ee7b7;margin-bottom:3px;">Pinecone</div>
+<div style="font-size:.92rem;color:var(--muted);">Pure vector DB SaaS</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--cyan);margin-top:4px;background:rgba(34,211,238,.08);border-radius:4px;padding:2px 6px;">Especializado · Cloud</div>
+</div>
+<div class="card" style="text-align:center;border-top:3px solid var(--pink);">
+<div style="font-size:1.8rem;margin-bottom:6px;">⚡</div>
+<div style="font-weight:700;font-size:1.17rem;color:#f9a8d4;margin-bottom:3px;">Redis</div>
+<div style="font-size:.92rem;color:var(--muted);">RedisSearch vectors</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--pink);margin-top:4px;background:rgba(236,72,153,.08);border-radius:4px;padding:2px 6px;">In-memory · Ultra-fast</div>
+</div>
+</div>
+<!-- Timeline -->
+<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 20px;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);margin-bottom:10px;">LÍNEA DE TIEMPO</div>
+<div style="display:flex;align-items:flex-start;gap:0;position:relative;">
+<div style="position:absolute;top:12px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--cyan));opacity:.4;"></div>
+<div style="flex:1;text-align:center;position:relative;">
+<div style="width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--purple);display:inline-flex;align-items:center;justify-content:center;font-size:1.02rem;font-family:'JetBrains Mono',monospace;color:var(--purple);position:relative;z-index:1;">90s</div>
+<div style="font-size:1.17rem;color:var(--muted);margin-top:4px;">SQL Relacional<br>Clásico</div>
+</div>
+<div style="flex:1;text-align:center;position:relative;">
+<div style="width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid #6366f1;display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;font-family:'JetBrains Mono',monospace;color:#6366f1;position:relative;z-index:1;">10s</div>
+<div style="font-size:1.17rem;color:var(--muted);margin-top:4px;">NoSQL<br>JSON/Doc</div>
+</div>
+<div style="flex:1;text-align:center;position:relative;">
+<div style="width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--cyan);display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;font-family:'JetBrains Mono',monospace;color:var(--cyan);position:relative;z-index:1;">21</div>
+<div style="font-size:1.17rem;color:var(--muted);margin-top:4px;">pgvector<br>beta</div>
+</div>
+<div style="flex:1;text-align:center;position:relative;">
+<div style="width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;font-family:'JetBrains Mono',monospace;color:var(--green);position:relative;z-index:1;">23</div>
+<div style="font-size:1.17rem;color:var(--muted);margin-top:4px;">Oracle 23ai<br>MySQL 8.4</div>
+</div>
+<div style="flex:1;text-align:center;position:relative;">
+<div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--cyan));display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;font-family:'JetBrains Mono',monospace;color:#fff;position:relative;z-index:1;">26</div>
+<div style="font-size:1.17rem;color:var(--cyan);margin-top:4px;font-weight:600;">Oracle 26ai<br>SQL Server</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S10 CODIGO SQL -->
+<div class="slide" id="s10" data-time="45">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g10a" cx="20%" cy="50%" r="50%"><stop offset="0%" stop-color="#6366f1" stop-opacity=".22"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid10" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid10)"/><rect width="100%" height="100%" fill="url(#g10a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Implementación</div><h2>Código SQL: pgvector vs Oracle 23ai</h2></div>
+<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0;">
+<div style="display:flex;flex-direction:column;gap:8px;min-height:0;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1rem;color:#7dd3fc;letter-spacing:.08em;flex-shrink:0;">🐘 PostgreSQL + pgvector</div>
+<pre style="flex:1;overflow:auto;font-size:.82rem;line-height:1.55;"><span class="cm">-- Habilitar extensión</span>
+<span class="kw">CREATE EXTENSION</span> <span class="fn">vector</span>;
+
+<span class="cm">-- Tabla con columna vector</span>
+<span class="kw">CREATE TABLE</span> documentos (
+  id       <span class="fn">SERIAL PRIMARY KEY</span>,
+  titulo   <span class="fn">TEXT</span>,
+  embedding <span class="fn">VECTOR</span>(<span class="num">1536</span>)
+);
+
+<span class="cm">-- Índice HNSW</span>
+<span class="kw">CREATE INDEX ON</span> documentos
+  <span class="kw">USING</span> <span class="fn">hnsw</span> (embedding <span class="fn">vector_cosine_ops</span>)
+  <span class="kw">WITH</span> (m=<span class="num">16</span>, ef_construction=<span class="num">64</span>);
+
+<span class="cm">-- Búsqueda k-NN semántica</span>
+<span class="kw">SELECT</span> titulo,
+  embedding <span class="fn">&lt;=&gt;</span> <span class="str">'[0.23,-0.81,...]'</span> <span class="kw">AS</span> dist
+<span class="kw">FROM</span> documentos
+<span class="kw">ORDER BY</span> dist <span class="kw">LIMIT</span> <span class="num">5</span>;</pre>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;min-height:0;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1rem;color:#fca5a5;letter-spacing:.08em;flex-shrink:0;">🔴 Oracle 23ai — AI Vector Search</div>
+<pre style="flex:1;overflow:auto;font-size:.82rem;line-height:1.55;"><span class="cm">-- Tabla con tipo VECTOR nativo</span>
+<span class="kw">CREATE TABLE</span> documentos (
+  id        <span class="fn">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  titulo    <span class="fn">VARCHAR2</span>(<span class="num">500</span>),
+  embedding <span class="fn">VECTOR</span>(<span class="num">1536</span>, <span class="fn">FLOAT32</span>)
+);
+
+<span class="cm">-- Índice vectorial</span>
+<span class="kw">CREATE VECTOR INDEX</span> idx_emb
+  <span class="kw">ON</span> documentos(embedding)
+  <span class="kw">ORGANIZATION INMEMORY NEIGHBOR</span>
+  <span class="fn">GRAPH</span> <span class="kw">WITH TARGET ACCURACY</span> <span class="num">95</span>;
+
+<span class="cm">-- Búsqueda semántica + SQL clásico</span>
+<span class="kw">SELECT</span> titulo
+<span class="kw">FROM</span> documentos
+<span class="kw">ORDER BY</span> <span class="fn">VECTOR_DISTANCE</span>(
+  embedding,
+  <span class="fn">TO_VECTOR</span>(<span class="str">'[0.23,-0.81,...]'</span>),
+  <span class="fn">COSINE</span>)
+<span class="kw">FETCH FIRST</span> <span class="num">5</span> <span class="kw">ROWS ONLY</span>;</pre>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S11 PARA QUE UN EMBEDDING -->
+<div class="slide" id="s11" data-time="45">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g11a" cx="80%" cy="30%" r="55%"><stop offset="0%" stop-color="#10b981" stop-opacity=".2"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid11" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid11)"/><rect width="100%" height="100%" fill="url(#g11a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Motivación</div><h2>¿Por qué un Embedding en lugar de SQL LIKE?</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<div class="card" style="margin-bottom:14px;border-left:3px solid #ef4444;background:rgba(239,68,68,.04);">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:#ef4444;margin-bottom:6px;">SQL LIKE — Búsqueda léxica</div>
+<pre style="margin-bottom:8px;font-size:.92rem;"><span class="kw">SELECT</span> * <span class="kw">FROM</span> docs
+<span class="kw">WHERE</span> texto <span class="kw">ILIKE</span> <span class="str">'%perro%'</span>;</pre>
+<ul style="font-size:1.02rem;color:var(--muted);padding-left:16px;line-height:1.8;">
+<li>No encuentra "can", "mascota", "labrador"</li>
+<li>Sensible a errores ortográficos</li>
+<li>Sin comprensión de sinónimos</li>
+<li>No entiende contexto ni intención</li>
+</ul>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--green);margin-bottom:6px;">Búsqueda semántica — Embedding</div>
+<pre style="margin-bottom:8px;font-size:.92rem;"><span class="kw">SELECT</span> * <span class="kw">FROM</span> docs
+<span class="kw">ORDER BY</span> emb <span class="fn">&lt;=&gt;</span> embed(<span class="str">'perro'</span>)
+<span class="kw">LIMIT</span> <span class="num">10</span>;</pre>
+<ul style="font-size:1.02rem;color:var(--muted);padding-left:16px;line-height:1.8;">
+<li>Encuentra "can", "perrito", "labrador"</li>
+<li>Robusto a variaciones lingüísticas</li>
+<li>Entiende sinónimos y contexto</li>
+<li>Multilingüe con el mismo modelo</li>
+</ul>
+</div>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="barClip"><rect width="420" height="360" rx="14"/></clipPath>
+<linearGradient id="barLike" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
+<linearGradient id="barSem" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+<filter id="gf11"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="420" height="360" fill="rgba(13,17,32,.7)" rx="14"/><g clip-path="url(#barClip)">
+<text x="210" y="28" fill="#e2e8f0" font-size="12" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Comparación: query "mascota que ladra"</text>
+<!-- Grid lines -->
+<line x1="110" y1="45" x2="110" y2="320" stroke="rgba(99,102,241,.15)" stroke-width="1"/>
+<line x1="110" y1="320" x2="400" y2="320" stroke="rgba(99,102,241,.15)" stroke-width="1"/>
+<text x="106" y="324" fill="#475569" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="end">0%</text>
+<text x="253" y="324" fill="#475569" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="middle">50%</text>
+<text x="398" y="324" fill="#475569" font-size="8" font-family="JetBrains Mono,monospace" text-anchor="end">100%</text>
+<line x1="253" y1="45" x2="253" y2="320" stroke="rgba(99,102,241,.08)" stroke-width="1" stroke-dasharray="3,3"/>
+<!-- Pairs -->
+<text x="104" y="68" fill="#7c8db5" font-size="9.5" font-family="DM Sans,sans-serif" text-anchor="end">"perro"</text>
+<rect x="110" y="55" width="168" height="18" fill="url(#barLike)" rx="2" id="b1like"/><rect x="110" y="55" width="168" height="18" fill="url(#barLike)" rx="2" opacity=".9" filter="url(#gf11)"/>
+<rect x="110" y="76" width="276" height="18" fill="url(#barSem)" rx="2" opacity=".9" filter="url(#gf11)"/>
+<text x="116" y="68" fill="#fff" font-size="8.5" font-family="JetBrains Mono,monospace">LIKE: 58%</text>
+<text x="116" y="90" fill="#fff" font-size="8.5" font-family="JetBrains Mono,monospace">Embedding: 95%</text>
+
+<text x="104" y="122" fill="#7c8db5" font-size="9.5" font-family="DM Sans,sans-serif" text-anchor="end">"can"</text>
+<rect x="110" y="110" width="9" height="18" fill="url(#barLike)" rx="2" opacity=".9"/>
+<rect x="110" y="131" width="255" height="18" fill="url(#barSem)" rx="2" opacity=".9" filter="url(#gf11)"/>
+<text x="116" y="122" fill="#fca5a5" font-size="8.5" font-family="JetBrains Mono,monospace">LIKE: 0%</text>
+<text x="116" y="145" fill="#fff" font-size="8.5" font-family="JetBrains Mono,monospace">Embedding: 88%</text>
+
+<text x="104" y="176" fill="#7c8db5" font-size="9.5" font-family="DM Sans,sans-serif" text-anchor="end">"labrador"</text>
+<rect x="110" y="164" width="6" height="18" fill="url(#barLike)" rx="2" opacity=".9"/>
+<rect x="110" y="185" width="238" height="18" fill="url(#barSem)" rx="2" opacity=".9" filter="url(#gf11)"/>
+<text x="116" y="176" fill="#fca5a5" font-size="8.5" font-family="JetBrains Mono,monospace">LIKE: 0%</text>
+<text x="116" y="199" fill="#fff" font-size="8.5" font-family="JetBrains Mono,monospace">Embedding: 82%</text>
+
+<text x="104" y="230" fill="#7c8db5" font-size="9.5" font-family="DM Sans,sans-serif" text-anchor="end">"mascota"</text>
+<rect x="110" y="218" width="73" height="18" fill="url(#barLike)" rx="2" opacity=".9"/>
+<rect x="110" y="239" width="264" height="18" fill="url(#barSem)" rx="2" opacity=".9" filter="url(#gf11)"/>
+<text x="116" y="230" fill="#fde68a" font-size="8.5" font-family="JetBrains Mono,monospace">LIKE: 25%</text>
+<text x="116" y="253" fill="#fff" font-size="8.5" font-family="JetBrains Mono,monospace">Embedding: 91%</text>
+
+</g>
+<!-- Legend -->
+<rect x="110" y="335" width="12" height="12" rx="2" fill="url(#barLike)"/>
+<text x="128" y="345" fill="#fca5a5" font-size="9" font-family="DM Sans,sans-serif">SQL LIKE (léxico)</text>
+<rect x="235" y="335" width="12" height="12" rx="2" fill="url(#barSem)"/>
+<text x="253" y="345" fill="#6ee7b7" font-size="9" font-family="DM Sans,sans-serif">Búsqueda semántica</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- S12 CASOS DE USO -->
+<div class="slide" id="s12" data-time="60">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g12a" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#f59e0b" stop-opacity=".15"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid12" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid12)"/><rect width="100%" height="100%" fill="url(#g12a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Aplicaciones reales</div><h2>Tres casos de uso con vectores</h2></div>
+<div style="flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;min-height:0;">
+
+<!-- CASO 1: BANCO RAG -->
+<div style="display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;">
+<div style="background:linear-gradient(135deg,rgba(34,211,238,.15),rgba(99,102,241,.1));padding:16px 20px;border-bottom:1px solid var(--border);">
+<div style="font-size:2rem;margin-bottom:6px;">🏦</div>
+<h3 style="color:var(--cyan);font-size:1rem;">Banco con RAG</h3>
+<div style="font-size:1.24rem;color:var(--muted);margin-top:2px;">Asistente de normativa financiera</div>
+</div>
+<div style="padding:16px;flex:1;">
+<p style="font-size:1.02rem;color:var(--muted);margin-bottom:12px;">El banco indexa miles de documentos regulatorios (BCRA, FATF, Basilea III). El agente responde consultas legales con fuentes.</p>
+<svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+<defs><linearGradient id="bankFlow" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".5"/><stop offset="100%" stop-color="#6366f1" stop-opacity=".5"/></linearGradient></defs>
+<rect width="260" height="120" fill="rgba(13,17,32,.5)" rx="8"/>
+<rect x="6" y="12" width="64" height="32" rx="5" fill="rgba(34,211,238,.12)" stroke="rgba(34,211,238,.4)" stroke-width="1"/>
+<text x="38" y="32" fill="#a5f3fc" font-size="8.5" font-family="DM Sans,sans-serif" text-anchor="middle">📄 Normativa</text>
+<line x1="70" y1="28" x2="82" y2="28" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ar12)"/>
+<defs><marker id="ar12" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#22d3ee"/></marker></defs>
+<rect x="84" y="12" width="60" height="32" rx="5" fill="rgba(139,92,246,.12)" stroke="rgba(139,92,246,.4)" stroke-width="1"/>
+<text x="114" y="25" fill="#c4b5fd" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">🔢 Embed</text>
+<text x="114" y="37" fill="#c4b5fd" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">+ Index</text>
+<line x1="144" y1="28" x2="156" y2="28" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#ar12)"/>
+<rect x="158" y="12" width="58" height="32" rx="5" fill="rgba(16,185,129,.12)" stroke="rgba(16,185,129,.4)" stroke-width="1"/>
+<text x="187" y="25" fill="#6ee7b7" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">🔍 Retrieve</text>
+<text x="187" y="37" fill="#6ee7b7" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">Top-5</text>
+<line x1="216" y1="28" x2="228" y2="28" stroke="#10b981" stroke-width="1.5" marker-end="url(#ar12)"/>
+<rect x="230" y="12" width="26" height="32" rx="5" fill="rgba(245,158,11,.12)" stroke="rgba(245,158,11,.4)" stroke-width="1"/>
+<text x="243" y="32" fill="#fde68a" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">🤖</text>
+<rect x="6" y="60" width="248" height="50" rx="6" fill="rgba(34,211,238,.05)" stroke="rgba(34,211,238,.2)" stroke-width="1"/>
+<text x="130" y="78" fill="#7c8db5" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Resultado: respuesta citada</text>
+<text x="130" y="92" fill="#a5f3fc" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"Según Art. 3° Com. A7580 BCRA..."</text>
+<text x="130" y="104" fill="#6ee7b7" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Latencia: ~800ms | Exactitud: 94%</text>
+</svg>
+</div>
+</div>
+
+<!-- CASO 2: RECOMENDACION -->
+<div style="display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;">
+<div style="background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(236,72,153,.1));padding:16px 20px;border-bottom:1px solid var(--border);">
+<div style="font-size:2rem;margin-bottom:6px;">🛒</div>
+<h3 style="color:var(--purple);font-size:1rem;">Recomendación</h3>
+<div style="font-size:1.24rem;color:var(--muted);margin-top:2px;">E-commerce semántico</div>
+</div>
+<div style="padding:16px;flex:1;">
+<p style="font-size:1.02rem;color:var(--muted);margin-bottom:12px;">Productos representados como embeddings de título + descripción. "¿Qué más le puede gustar?" → vecinos en el espacio.</p>
+<svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+<defs><filter id="gf12"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="260" height="120" fill="rgba(13,17,32,.5)" rx="8"/>
+<circle cx="65" cy="50" r="22" fill="rgba(139,92,246,.25)" stroke="#8b5cf6" stroke-width="1.5" filter="url(#gf12)"/>
+<text x="65" y="47" fill="#c4b5fd" font-size="8.5" font-family="DM Sans,sans-serif" text-anchor="middle">producto</text>
+<text x="65" y="58" fill="#c4b5fd" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">comprado</text>
+<circle cx="140" cy="32" r="16" fill="rgba(34,211,238,.2)" stroke="#22d3ee" stroke-width="1" filter="url(#gf12)"/>
+<text x="140" y="36" fill="#a5f3fc" font-size="7.5" font-family="DM Sans,sans-serif" text-anchor="middle">similar 1</text>
+<circle cx="155" cy="65" r="15" fill="rgba(16,185,129,.2)" stroke="#10b981" stroke-width="1" filter="url(#gf12)"/>
+<text x="155" y="69" fill="#6ee7b7" font-size="7.5" font-family="DM Sans,sans-serif" text-anchor="middle">similar 2</text>
+<circle cx="120" cy="90" r="15" fill="rgba(245,158,11,.2)" stroke="#f59e0b" stroke-width="1" filter="url(#gf12)"/>
+<text x="120" y="94" fill="#fde68a" font-size="7.5" font-family="DM Sans,sans-serif" text-anchor="middle">similar 3</text>
+<line x1="85" y1="42" x2="122" y2="36" stroke="rgba(34,211,238,.4)" stroke-width="1" stroke-dasharray="3,2"/>
+<line x1="85" y1="56" x2="140" y2="62" stroke="rgba(16,185,129,.4)" stroke-width="1" stroke-dasharray="3,2"/>
+<line x1="72" y1="68" x2="105" y2="84" stroke="rgba(245,158,11,.4)" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="190" y="20" width="64" height="90" rx="6" fill="rgba(13,17,32,.6)" stroke="rgba(99,102,241,.2)" stroke-width="1"/>
+<text x="222" y="36" fill="#7c8db5" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">CTR lift</text>
+<text x="222" y="52" fill="#10b981" font-size="13" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">+34%</text>
+<text x="222" y="68" fill="#7c8db5" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Conv. lift</text>
+<text x="222" y="84" fill="#22d3ee" font-size="13" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">+18%</text>
+<text x="222" y="104" fill="#475569" font-size="7" font-family="JetBrains Mono,monospace" text-anchor="middle">vs keyword</text>
+</svg>
+</div>
+</div>
+
+<!-- CASO 3: FRAUDE -->
+<div style="display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;">
+<div style="background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(245,158,11,.08));padding:16px 20px;border-bottom:1px solid var(--border);">
+<div style="font-size:2rem;margin-bottom:6px;">🔐</div>
+<h3 style="color:#f87171;font-size:1rem;">Detección de Fraude</h3>
+<div style="font-size:1.24rem;color:var(--muted);margin-top:2px;">Anomalía en comportamiento de usuario</div>
+</div>
+<div style="padding:16px;flex:1;">
+<p style="font-size:1.02rem;color:var(--muted);margin-bottom:12px;">Cada sesión de usuario se embedde como vector de comportamiento. Transacciones anómalas aparecen lejos del cluster normal.</p>
+<svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+<defs><filter id="gf12b"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="normalCluster" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#10b981" stop-opacity=".3"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></radialGradient></defs>
+<rect width="260" height="120" fill="rgba(13,17,32,.5)" rx="8"/>
+<ellipse cx="100" cy="65" rx="55" ry="40" fill="url(#normalCluster)"/>
+<g filter="url(#gf12b)">
+<circle cx="82" cy="58" r="4" fill="#10b981"/><circle cx="98" cy="72" r="4" fill="#10b981"/>
+<circle cx="115" cy="60" r="4" fill="#10b981"/><circle cx="90" cy="82" r="4" fill="#10b981"/>
+<circle cx="108" cy="48" r="4" fill="#10b981"/><circle cx="78" cy="74" r="4" fill="#10b981"/>
+<circle cx="120" cy="75" r="4" fill="#10b981"/>
+</g>
+<text x="100" y="112" fill="#6ee7b7" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">Comportamiento normal</text>
+<circle cx="205" cy="30" r="10" fill="rgba(239,68,68,.4)" stroke="#ef4444" stroke-width="2" filter="url(#gf12b)"/>
+<text x="205" y="34" fill="#fca5a5" font-size="9" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">!</text>
+<text x="205" y="22" fill="#ef4444" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">FRAUDE</text>
+<line x1="155" y1="65" x2="197" y2="35" stroke="rgba(239,68,68,.3)" stroke-width="1" stroke-dasharray="3,2"/>
+<rect x="164" y="48" width="50" height="12" rx="3" fill="rgba(239,68,68,.1)" stroke="rgba(239,68,68,.3)" stroke-width="1"/>
+<text x="189" y="58" fill="#fca5a5" font-size="7" font-family="JetBrains Mono,monospace" text-anchor="middle">dist: 4.2σ</text>
+<rect x="168" y="80" width="80" height="30" rx="5" fill="rgba(13,17,32,.7)" stroke="rgba(245,158,11,.3)" stroke-width="1"/>
+<text x="208" y="93" fill="#fde68a" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Precision: 96%</text>
+<text x="208" y="104" fill="#fde68a" font-size="7.5" font-family="JetBrains Mono,monospace" text-anchor="middle">Recall: 91%</text>
+</svg>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- S13 CAVEATS -->
+<div class="slide" id="s13" data-time="45">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g13a" cx="30%" cy="30%" r="55%"><stop offset="0%" stop-color="#f59e0b" stop-opacity=".2"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid13" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid13)"/><rect width="100%" height="100%" fill="url(#g13a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Pregunta 08</div><h2>Caveats y limitaciones</h2></div>
+<div class="layout-split">
+<div class="col-left">
+<div class="warn-box">
+<div style="font-size:1.2rem;">⚠️</div>
+<div><strong style="color:var(--amber);">Incompatibilidad de espacios vectoriales</strong><br><span style="font-size:1.02rem;color:var(--muted);">Embeddings de modelos distintos (OpenAI vs Cohere vs E5) NO son comparables. Mezclarlos produce resultados sin sentido.</span></div>
+</div>
+<div class="warn-box">
+<div style="font-size:1.2rem;">⚠️</div>
+<div><strong style="color:var(--amber);">Curse of dimensionality</strong><br><span style="font-size:1.02rem;color:var(--muted);">En espacios de muy alta dimensión, las distancias se vuelven indistinguibles. El índice HNSW mitiga esto, pero no elimina el problema.</span></div>
+</div>
+<div class="warn-box">
+<div style="font-size:1.2rem;">⚠️</div>
+<div><strong style="color:var(--amber);">Costo de almacenamiento</strong><br><span style="font-size:1.02rem;color:var(--muted);">1M vectores de dim 1536 en float32 = ~6GB RAM solo para los vectores, sin contar el índice HNSW (~3× más).</span></div>
+</div>
+<div class="warn-box">
+<div style="font-size:1.2rem;">⚠️</div>
+<div><strong style="color:var(--amber);">Sesgos del modelo base</strong><br><span style="font-size:1.02rem;color:var(--muted);">Los embeddings heredan los sesgos del corpus de entrenamiento. "Doctor" puede estar más cerca de "hombre" en ciertos modelos.</span></div>
+</div>
+</div>
+<div class="col-right">
+<svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="spA" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+<radialGradient id="spB" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+<filter id="gf13"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="420" height="360" fill="rgba(13,17,32,.7)" rx="14"/><g clip-path="url(#barClip)">
+<text x="210" y="26" fill="#e2e8f0" font-size="11" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Espacios vectoriales incompatibles</text>
+<!-- Space A -->
+<ellipse cx="118" cy="160" rx="90" ry="110" fill="url(#spA)" stroke="rgba(34,211,238,.3)" stroke-width="1.5"/>
+<text x="118" y="62" fill="#22d3ee" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Modelo A</text>
+<text x="118" y="75" fill="#67e8f9" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">(OpenAI ada-002)</text>
+<g filter="url(#gf13)">
+<circle cx="98" cy="130" r="7" fill="#22d3ee"/><circle cx="130" cy="150" r="7" fill="#22d3ee"/><circle cx="108" cy="175" r="7" fill="#0891b2"/><circle cx="140" cy="120" r="6" fill="#67e8f9"/>
+</g>
+<text x="98" y="147" fill="#a5f3fc" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"gato"</text>
+<text x="132" y="167" fill="#a5f3fc" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"perro"</text>
+<text x="108" y="192" fill="#a5f3fc" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"mascota"</text>
+<!-- Space B -->
+<ellipse cx="300" cy="170" rx="90" ry="110" fill="url(#spB)" stroke="rgba(139,92,246,.3)" stroke-width="1.5"/>
+<text x="300" y="72" fill="#8b5cf6" font-size="10" font-family="Syne,sans-serif" font-weight="700" text-anchor="middle">Modelo B</text>
+<text x="300" y="85" fill="#a78bfa" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">(Cohere embed-v3)</text>
+<g filter="url(#gf13)">
+<circle cx="278" cy="145" r="7" fill="#8b5cf6"/><circle cx="315" cy="165" r="7" fill="#7c3aed"/><circle cx="290" cy="195" r="7" fill="#6d28d9"/><circle cx="322" cy="135" r="6" fill="#a78bfa"/>
+</g>
+<text x="278" y="162" fill="#c4b5fd" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"gato"</text>
+<text x="318" y="182" fill="#c4b5fd" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"perro"</text>
+<text x="290" y="212" fill="#c4b5fd" font-size="8" font-family="DM Sans,sans-serif" text-anchor="middle">"mascota"</text>
+<!-- BIG X between them -->
+<line x1="170" y1="110" x2="242" y2="230" stroke="#ef4444" stroke-width="3.5" opacity=".85"/>
+<line x1="242" y1="110" x2="170" y2="230" stroke="#ef4444" stroke-width="3.5" opacity=".85"/>
+<rect x="178" y="152" width="62" height="22" rx="4" fill="rgba(239,68,68,.2)" stroke="rgba(239,68,68,.5)" stroke-width="1"/>
+<text x="209" y="167" fill="#f87171" font-size="9.5" font-family="Syne,sans-serif" font-weight="800" text-anchor="middle">INCOMPATIBLE</text>
+<!-- Gato A position vs B position -->
+<text x="210" y="285" fill="#7c8db5" font-size="9" font-family="DM Sans,sans-serif" text-anchor="middle">Mismo concepto "gato" → posición diferente en cada espacio</text>
+<line x1="98" y1="123" x2="195" y2="278" stroke="rgba(239,68,68,.3)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="278" y1="138" x2="225" y2="278" stroke="rgba(239,68,68,.3)" stroke-width="1" stroke-dasharray="3,3"/>
+<!-- Warning label -->
+<rect x="18" y="310" width="384" height="38" rx="8" fill="rgba(245,158,11,.07)" stroke="rgba(245,158,11,.25)" stroke-width="1"/>
+<text x="210" y="327" fill="#fde68a" font-size="9.5" font-family="DM Sans,sans-serif" text-anchor="middle">Solución: estandarizar el modelo de embedding en toda la organización</text>
+<text x="210" y="342" fill="#7c8db5" font-size="8.5" font-family="JetBrains Mono,monospace" text-anchor="middle">→ usar un único modelo + re-embedear si se cambia</text>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+<!-- S14 DESAFIO CUMPLIDO -->
+<div class="slide" id="s14" data-time="30">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="g14a" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#10b981" stop-opacity=".18"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient><pattern id="pgrid14" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.08)" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/><rect width="100%" height="100%" fill="url(#pgrid14)"/><rect width="100%" height="100%" fill="url(#g14a)"/>
+</svg>
+</div>
+<div class="slide-content">
+<div class="slide-header"><div class="eyebrow">Cierre</div><h2>Desafío cumplido: 8 preguntas respondidas</h2></div>
+<div class="grid-4x2" style="flex:1;align-content:center;row-gap:14px;">
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">01</span></div>
+<p style="font-size:1.02rem;"><strong>Embedding:</strong> función f: texto → ℝⁿ. Preserva semántica.</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">02</span></div>
+<p style="font-size:1.02rem;"><strong>Espacio vectorial:</strong> proximidad = similitud semántica. Clusters naturales.</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">03</span></div>
+<p style="font-size:1.02rem;"><strong>Similitud coseno:</strong> cos(θ) ∈ [-1,+1]. Independiente de magnitud.</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">04</span></div>
+<p style="font-size:1.02rem;"><strong>Embedding real:</strong> captura vecinos semánticos. "magia" → hechizo, fantasía...</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">05</span></div>
+<p style="font-size:1.02rem;"><strong>DB vectorial:</strong> índice HNSW, ANN search. De 3 hrs → 10 ms.</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">06</span></div>
+<p style="font-size:1.02rem;"><strong>RAG:</strong> Indexación → Recuperación → Generación con LLM.</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">07</span></div>
+<p style="font-size:1.02rem;"><strong>Motores SQL:</strong> PostgreSQL, Oracle 23/26ai, SQL Server, MySQL, MongoDB, Pinecone, Redis.</p>
+</div>
+<div class="card" style="border-left:3px solid var(--green);background:rgba(16,185,129,.04);">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="color:var(--green);font-size:1rem;">✓</span><span style="font-family:'JetBrains Mono',monospace;font-size:1.07rem;color:var(--green);">08</span></div>
+<p style="font-size:1.02rem;"><strong>Caveats:</strong> incompatibilidad de espacios, dimensionalidad, costo RAM, sesgos.</p>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- S15 CIERRE -->
+<div class="slide" id="s15" data-time="30">
+<div class="slide-bg">
+<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="g15a" cx="25%" cy="50%" r="60%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient>
+<radialGradient id="g15b" cx="75%" cy="30%" r="50%"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient>
+<radialGradient id="g15c" cx="80%" cy="85%" r="40%"><stop offset="0%" stop-color="#ec4899" stop-opacity=".18"/><stop offset="100%" stop-color="#040814" stop-opacity="0"/></radialGradient>
+<pattern id="pgrid15" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="rgba(99,102,241,.12)" stroke-width="1"/></pattern>
+</defs>
+<rect width="100%" height="100%" style="fill:var(--bg)"/>
+<rect width="100%" height="100%" fill="url(#pgrid15)"/>
+<rect width="100%" height="100%" fill="url(#g15a)"/>
+<rect width="100%" height="100%" fill="url(#g15b)"/>
+<rect width="100%" height="100%" fill="url(#g15c)"/>
+</svg>
+</div>
+<div class="slide-content" style="padding:0;">
+<div style="display:grid;grid-template-columns:60fr 40fr;width:100%;height:100%;">
+<div style="display:flex;flex-direction:column;justify-content:center;padding:48px 40px 48px 56px;">
+<img src="https://campus.udelaciudad.edu.ar/pluginfile.php/1/theme_universidadelaciudad/logo/1774038663/Udelaciudad-logo-preferencial_de%20Bs%20As.png" alt="UBA" style="height:44px;object-fit:contain;margin-bottom:28px;align-self:flex-start;filter:brightness(1.1);">
+<h1 style="font-size:clamp(2.5rem,5vw,4rem);background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:16px;">¡Gracias!</h1>
+<p style="color:var(--muted);font-size:1.24rem;margin-bottom:28px;line-height:1.7;">La convergencia de SQL y vectores está redefiniendo cómo los sistemas expertos acceden al conocimiento.</p>
+<div style="margin-bottom:24px;">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--muted);margin-bottom:10px;letter-spacing:.08em;">TECNOLOGÍAS PRESENTADAS</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<span class="chip" style="border-color:rgba(34,211,238,.3);color:var(--cyan);">pgvector</span>
+<span class="chip" style="border-color:rgba(139,92,246,.3);color:var(--purple);">Oracle 23ai</span>
+<span class="chip" style="border-color:rgba(99,102,241,.3);color:#818cf8;">SQL Server</span>
+<span class="chip" style="border-color:rgba(245,158,11,.3);color:var(--amber);">MySQL 8.4</span>
+<span class="chip" style="border-color:rgba(16,185,129,.3);color:var(--green);">HNSW</span>
+<span class="chip" style="border-color:rgba(236,72,153,.3);color:var(--pink);">RAG</span>
+<span class="chip" style="border-color:rgba(34,211,238,.3);color:var(--cyan);">cos similarity</span>
+<span class="chip" style="border-color:rgba(139,92,246,.3);color:var(--purple);">ANN Search</span>
+</div>
+</div>
+<div class="divider"></div>
+<div style="font-size:1rem;color:var(--muted);">ASIG00131 · Análisis de datos II: Sistemas expertos y redes de conocimiento</div>
+<div style="font-size:1.24rem;color:var(--muted);margin-top:4px;">Universidad de la Ciudad de Buenos Aires · Ciencias de Datos · 1/2026</div>
+</div>
+<div style="display:flex;flex-direction:column;justify-content:center;padding:48px 56px 48px 32px;border-left:1px solid var(--border);">
+<div style="font-family:'JetBrains Mono',monospace;font-size:1.17rem;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;">Grupo B</div>
+<div class="member-row"><span class="member-num">01</span><span>Carina Acosta</span></div>
+<div class="member-row"><span class="member-num">02</span><span>Tomas Ramirez</span></div>
+<div class="member-row"><span class="member-num">03</span><span>Carlos Luis Mercuri</span></div>
+<div class="member-row"><span class="member-num">04</span><span>Lourdes Reynaldo</span></div>
+<div class="member-row"><span class="member-num">05</span><span>Alex Angel Surco Garnica</span></div>
+<div class="member-row"><span class="member-num">06</span><span>Sebastián Ezequiel Gines</span></div>
+<div class="divider" style="margin-top:24px;"></div>
+<div style="font-size:1.24rem;color:var(--muted);margin-top:14px;line-height:1.6;">
+<strong style="color:var(--text);">Referencias:</strong><br>
+Devlin et al. (2018) BERT · Mikolov et al. (2013) Word2Vec<br>
+Lewis et al. (2020) RAG · Oracle 23ai Docs (2024)<br>
+pgvector GitHub · Malkov &amp; Yashunin (2018) HNSW
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div><!-- end #deck -->
+
+<div id="time-bar"><div id="time-fill"></div></div>
+<div id="nav">
+  <button class="nav-btn" id="prev-btn">&#8249;</button>
+  <div id="dots"></div>
+  <span id="counter">1 / 15</span>
+  <button class="nav-btn" id="next-btn">&#8250;</button>
+</div>
+
+<script>
+const TOTAL = 15;
+let current = 1;
+function goTo(n) {
+  document.getElementById('s' + current).classList.remove('active');
+  current = Math.max(1, Math.min(TOTAL, n));
+  document.getElementById('s' + current).classList.add('active');
+  document.getElementById('counter').textContent = current + ' / ' + TOTAL;
+  document.getElementById('badge-num').textContent = String(current).padStart(2,'0');
+  document.querySelectorAll('.dot').forEach(function(d,i){ d.classList.toggle('active', i+1===current); });
+}
+var dotsEl = document.getElementById('dots');
+for (var i=1; i<=TOTAL; i++) {
+  var d = document.createElement('div');
+  d.className = 'dot' + (i===1?' active':'');
+  (function(n){ d.addEventListener('click', function(){ goTo(n); }); })(i);
+  dotsEl.appendChild(d);
+}
+document.getElementById('prev-btn').addEventListener('click', function(){ goTo(current-1); });
+document.getElementById('next-btn').addEventListener('click', function(){ goTo(current+1); });
+document.addEventListener('keydown', function(e){
+  if (e.key==='ArrowRight'||e.key==='ArrowDown') goTo(current+1);
+  if (e.key==='ArrowLeft'||e.key==='ArrowUp') goTo(current-1);
+});
+document.getElementById('theme-toggle').addEventListener('click', function(){
+  const isLight = document.body.classList.toggle('light');
+  this.textContent = isLight ? '☀️' : '🌙';
+  this.title = isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+});
+</script>
+</body>
+</html>
