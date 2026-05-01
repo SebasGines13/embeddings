@@ -97,10 +97,23 @@ pre{font-family:'JetBrains Mono',monospace;font-size:1.05rem;background:var(--co
 
 #time-bar{position:fixed;bottom:60px;left:0;right:0;height:3px;background:rgba(99,102,241,.15);z-index:201;}
 #time-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .5s ease;width:0%;}
+
+.presenter-badge{
+  position:fixed;top:14px;right:62px;z-index:100;
+  font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  color:var(--muted);background:rgba(4,8,20,.8);
+  backdrop-filter:blur(8px);border:1px solid var(--border);
+  border-radius:6px;padding:3px 10px;
+  display:flex;align-items:center;gap:6px;pointer-events:none;
+}
+.presenter-badge::before{content:'👤';font-size:.8rem;}
+body.light .presenter-badge{background:rgba(255,255,255,.95);color:#334155;border-color:rgba(99,102,241,.2);}
 </style>
 </head>
 <body>
 <div id="badge">SLIDE <span id="badge-num">01</span> / 15</div>
+
+<div id="presenter-badge" class="presenter-badge"></div>
 <button id="theme-toggle" title="Toggle theme">🌙</button>
 <div id="deck">
 
@@ -1207,6 +1220,7 @@ pgvector GitHub · Malkov &amp; Yashunin (2018) HNSW
 <script>
 const TOTAL = 15;
 let current = 1;
+const presenterMap = {"1": "Lourdes Reynaldo", "2": "Lourdes Reynaldo", "3": "Carina Acosta", "4": "Carina Acosta", "5": "Tomas Ramirez", "6": "Tomas Ramirez", "7": "Alex Angel Surco Garnica", "8": "Alex Angel Surco Garnica", "9": "Alex Angel Surco Garnica", "10": "Sebastián Ezequiel Gines", "11": "Sebastián Ezequiel Gines", "12": "Carlos Luis Mercuri", "13": "Carlos Luis Mercuri", "14": "Carlos Luis Mercuri", "15": "Carlos Luis Mercuri"};
 function goTo(n) {
   document.getElementById('s' + current).classList.remove('active');
   current = Math.max(1, Math.min(TOTAL, n));
@@ -1214,6 +1228,8 @@ function goTo(n) {
   document.getElementById('counter').textContent = current + ' / ' + TOTAL;
   document.getElementById('badge-num').textContent = String(current).padStart(2,'0');
   document.querySelectorAll('.dot').forEach(function(d,i){ d.classList.toggle('active', i+1===current); });
+  var pb = document.getElementById('presenter-badge');
+  if (pb) pb.textContent = presenterMap[String(current)] || '';
 }
 var dotsEl = document.getElementById('dots');
 for (var i=1; i<=TOTAL; i++) {
@@ -1222,6 +1238,7 @@ for (var i=1; i<=TOTAL; i++) {
   (function(n){ d.addEventListener('click', function(){ goTo(n); }); })(i);
   dotsEl.appendChild(d);
 }
+var _pb = document.getElementById('presenter-badge'); if(_pb) _pb.textContent = presenterMap['1'];
 document.getElementById('prev-btn').addEventListener('click', function(){ goTo(current-1); });
 document.getElementById('next-btn').addEventListener('click', function(){ goTo(current+1); });
 document.addEventListener('keydown', function(e){
@@ -1233,6 +1250,7 @@ document.getElementById('theme-toggle').addEventListener('click', function(){
   this.textContent = isLight ? '☀️' : '🌙';
   this.title = isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
 });
+
 </script>
 </body>
 </html>
